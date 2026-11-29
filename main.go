@@ -9,6 +9,7 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+
 )
 
 func main() {
@@ -19,6 +20,7 @@ func main() {
 
 	server.POST("/api/regist", func(ctx *gin.Context) { handler.Regist(ctx, db, &cfg) })
 	server.POST("/api/login", func(ctx *gin.Context) { handler.Login(ctx, db, &cfg) })
+	server.GET("/api/schools", func(ctx *gin.Context) { handler.GetSchools(ctx, db) })
 
 	//需要登录
 	Auth := server.Group("/", middleware.Auth(&cfg))
@@ -45,9 +47,12 @@ func main() {
 	{
 		AdminAuth.POST("/api/admin/order-categories", func(ctx *gin.Context) { handler.AddOrderCategories(ctx, db) })
 		AdminAuth.PUT("/api/admin/order-categories/{id}", func(ctx *gin.Context) { handler.ModOrderCategories(ctx, db) })
+		AdminAuth.POST("/api/admin/schools", func(ctx *gin.Context) { handler.AddSchool(ctx, db) })
+		AdminAuth.PUT("/api/admin/schools/{id}", func(ctx *gin.Context) { handler.ModSchool(ctx, db) })
 	}
 
 	if err := server.Run(cfg.Addr()); err != nil {
 		log.Fatalf("run server: %v", err)
 	}
+	
 }
