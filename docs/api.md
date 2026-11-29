@@ -321,10 +321,10 @@ JWT 默认有效期为 7 天。封禁、停用账号不能登录，也不能调�
 
 | # | 方法 | 路径 | 作用 | 登录 |
 |---:|---|---|---|---|
-| 1 | POST | `/api/auth/register` | 注册发布者或跑者 | 否 |
-| 2 | POST | `/api/auth/login` | 登录并获取 JWT | 否 |
-| 3 | GET | `/api/schools` | 查询启用学校 | 否 |
-| 4 | GET | `/api/order-categories` | 查询学校订单分类 | 否 |
+| 1 | POST | `/api/auth/register` | 注册发布者或跑者 | 否 |1
+| 2 | POST | `/api/auth/login` | 登录并获取 JWT | 否 |1
+| 3 | GET | `/api/schools` | 查询启用学校 | 否 |1
+| 4 | GET | `/api/order-categories` | 查询学校订单分类 | 否 |1
 | 5 | GET | `/api/runners/{user_id}` | 查看跑者公开资料与统计 | 是 |
 | 6 | GET | `/api/user/profile` | 获取自己的账号资料 | 是 |
 | 7 | PUT | `/api/user/profile` | 修改自己的用户名或手机号 | 是 |
@@ -355,10 +355,10 @@ JWT 默认有效期为 7 天。封禁、停用账号不能登录，也不能调�
 | 32 | POST | `/api/admin/orders/{order_no}/cancel` | 管理员强制取消订单 | 管理员 |
 | 33 | GET | `/api/admin/reports` | 查询全部举报案件 | 管理员 |
 | 34 | PATCH | `/api/admin/reports/{id}/review` | 审核举报并处罚用户 | 管理员 |
-| 35 | POST | `/api/admin/schools` | 新增学校 | 管理员 |
-| 36 | PUT | `/api/admin/schools/{id}` | 修改学校信息或状态 | 管理员 |
-| 37 | POST | `/api/admin/order-categories` | 新增学校订单分类 | 管理员 |
-| 38 | PUT | `/api/admin/order-categories/{id}` | 修改学校订单分类或状态 | 管理员 |
+| 35 | POST | `/api/admin/schools` | 新增学校 | 管理员 |1
+| 36 | PUT | `/api/admin/schools/{id}` | 修改学校信息或状态 | 管理员 |1
+| 37 | POST | `/api/admin/order-categories` | 新增学校订单分类 | 管理员 |1
+| 38 | PUT | `/api/admin/order-categories/{id}` | 修改学校订单分类或状态 | 管理员 |1
 | 39 | POST | `/api/api/user/profile/schools` | 修改自身学校 | 是 |
 ---
 

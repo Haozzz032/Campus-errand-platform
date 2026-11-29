@@ -8,10 +8,11 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 	"strings"
+
+	"github.com/gin-gonic/gin"
 	"github.com/go-sql-driver/mysql"
+	"gorm.io/gorm"
 )
 
 func AddOrderCategories(ctx *gin.Context, db *gorm.DB) {
@@ -90,8 +91,15 @@ func ModOrderCategories(ctx *gin.Context, db *gorm.DB) {
 		return
 	}
 
+	var res_data model.OrderCategories
+	if err := db.Model(&model.Schools{}).Where("school_id = ?", id).First(&res_data).Error; err != nil {
+		log.Println("[ModOrderCategories]reload err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "查询学校订单分类失败"})
+		return
+	}
+
 	res := Http.ModOrderCategoriesResponse{
-		Data: data,
+		Data: res_data,
 	}
 	ctx.JSON(http.StatusOK, res)
 }
