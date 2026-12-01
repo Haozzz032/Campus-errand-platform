@@ -51,3 +51,18 @@ type LoginResponse struct {
 	ExpiresIn   uint64      `json:"expires_in"`
 	User        model.Users `json:"user"`
 }
+
+// | 参数 | 类型 | 必填 | 说明 |
+// |---|---|---:|---|
+// | `school_id` | integer | 否 | 已启用的学校id |
+type ModschoolRequest struct {
+	SchoolID uint64 `json:"school_id"`
+}
+
+type ModschoolResponse struct {
+	Data model.Users `json:"data"`
+}
+
+type GetRunnerProfileResponse struct {
+	Data model.RunnerProfiles `json:"data"`
+}

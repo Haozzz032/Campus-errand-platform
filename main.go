@@ -23,13 +23,14 @@ func main() {
 	//需要登录
 	Auth := server.Group("/", middleware.Auth(&cfg))
 	{
-
+		Auth.PUT("/api/user/profile/schools", func(ctx *gin.Context) { handler.ModUserSchool(ctx, db) })
 	}
 	//可选登录
 	OptionalAuth := server.Group("/", middleware.OptionalAuth(&cfg))
 	{
 		OptionalAuth.GET("/api/order-categories", func(ctx *gin.Context) { handler.GetOrdercategories(ctx, db) })
 		OptionalAuth.GET("/api/schools", func(ctx *gin.Context) { handler.GetSchools(ctx, db) })
+		OptionalAuth.GET("/api/runners/{user_id}", func(ctx *gin.Context) { handler.GetRunnerProfile(ctx, db) })
 	}
 	//需要用户身份登录
 	UserAuth := server.Group("/", middleware.RequireRole(model.RoleUser, &cfg, db))

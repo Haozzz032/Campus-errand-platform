@@ -359,7 +359,7 @@ JWT 默认有效期为 7 天。封禁、停用账号不能登录，也不能调�
 | 36 | PUT | `/api/admin/schools/{id}` | 修改学校信息或状态 | 管理员 |1
 | 37 | POST | `/api/admin/order-categories` | 新增学校订单分类 | 管理员 |1
 | 38 | PUT | `/api/admin/order-categories/{id}` | 修改学校订单分类或状态 | 管理员 |1
-| 39 | POST | `/api/api/user/profile/schools` | 修改自身学校 | 是 |
+| 39 | PUT | `/api/user/profile/schools` | 修改自身学校 | 是 |1
 ---
 
 ## 7. 详细接口说明

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -16,6 +17,20 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
+
+func getUserID(ctx *gin.Context) (uint64, bool) {
+	v, ok := ctx.Get(middleware.CtxUserIDKey)
+	if !ok {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "请先登录"})
+		return 0, false
+	}
+	userID, ok := v.(uint64)
+	if !ok {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "请先登录"})
+		return 0, false
+	}
+	return userID, true
+}
 
 func Regist(ctx *gin.Context, db *gorm.DB, cfg *config.Config) {
 	var req Http.RegistRequest
@@ -149,6 +164,67 @@ func Login(ctx *gin.Context, db *gorm.DB, cfg *config.Config) {
 		TokenType:   "Bearer",
 		ExpiresIn:   uint64(cfg.JWTTTL.Seconds()),
 		User:        data,
+	}
+	ctx.JSON(http.StatusOK, res)
+}
+
+func ModUserSchool(ctx *gin.Context, db *gorm.DB) {
+	var req Http.ModschoolRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请求参数错误"})
+		return
+	}
+
+	id, ok := getUserID(ctx)
+	if !ok {
+		return
+	}
+
+	result := db.Model(&model.Users{}).Where("id=?", id).Update("school_id", req.SchoolID)
+	if result.Error != nil {
+		log.Println("[mod_article]db:", result.Error)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "修改学校失败"})
+		return
+	}
+
+	var data model.Users
+	if err := db.Model(&model.Users{}).Where("id=?", id).First(&data).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "未获取到用户信息"})
+			return
+		}
+		log.Println("[ModSchool]db err:", err.Error())
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "获取用户信息失败"})
+		return
+	}
+
+	res := Http.ModschoolResponse{
+		Data: data,
+	}
+	ctx.JSON(http.StatusOK, res)
+}
+
+func GetRunnerProfile(ctx *gin.Context, db *gorm.DB) {
+	idstr := ctx.Param("user_id")
+	id, err := strconv.ParseUint(idstr, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请求参数错误"})
+		return
+	}
+
+	var data model.RunnerProfiles
+	if err := db.Model(&model.RunnerProfiles{}).Where("user_id=?", id).First(&data).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "未获取到跑者信息"})
+			return
+		}
+		log.Println("[ModSchool]db err:", err.Error())
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "获取跑者信息失败"})
+		return
+	}
+
+	res := Http.GetRunnerProfileResponse{
+		Data: data,
 	}
 	ctx.JSON(http.StatusOK, res)
 }
