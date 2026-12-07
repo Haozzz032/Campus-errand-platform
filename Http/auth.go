@@ -2,6 +2,7 @@ package Http
 
 import (
 	"Campus-errand-platform/model"
+	"time"
 )
 
 // | 参数 | 类型 | 必填 | 说明 |
@@ -65,4 +66,73 @@ type ModschoolResponse struct {
 
 type GetRunnerProfileResponse struct {
 	Data model.RunnerProfiles `json:"data"`
+}
+
+type GetUserProfileResponse struct {
+	Data UserSelf `json:"data"`
+}
+
+type UserSelf struct {
+	ID             uint64     `json:"id"`
+	Username       string     `json:"username"`
+	Role           string     `json:"role"`          // publisher / runner / auth
+	SchoolID       *uint64    `json:"school_id"`
+	Phone          string     `json:"phone"`
+	Status         string     `json:"status"`        // active / banned / disabled
+	BanReason      string     `json:"ban_reason"`
+	BannedUntil    *time.Time `json:"banned_until"`
+	ViolationTimes uint64     `json:"violation_times"`
+	CreatedAt      time.Time  `json:"created_at"`
+}
+
+// ToUserSelf 把 model.Users 转成 UserSelf
+func ToUserSelf(u model.Users) UserSelf {
+	return UserSelf{
+		ID:             u.ID,
+		Username:       u.Username,
+		Role:           roleToString(u.Role),
+		SchoolID:       u.SchoolID,
+		Phone:          u.Phone,
+		Status:         statusToString(u.Status),
+		BanReason:      u.BanReason,
+		BannedUntil:    u.BannedUntil,
+		ViolationTimes: u.ViolationTimes,
+		CreatedAt:      u.CreatedAt,
+	}
+}
+
+func roleToString(r model.Role) string {
+	switch r {
+	case model.RoleRunner:
+		return "runner"
+	case model.RoleAdmin:
+		return "auth"
+	default:
+		return "publisher"
+	}
+}
+
+func statusToString(s model.UserStatus) string {
+	switch s {
+	case model.UserStatusBanned:
+		return "banned"
+	case model.UserStatusDisabled:
+		return "disabled" 
+	default:
+		return "active"
+	}
+}
+
+// ModUserPasswordRequest 修改密码请求
+type ModUserPasswordRequest struct {
+	OldPassword string `json:"old_password"` // 必填，当前密码
+	NewPassword string `json:"new_password"` // 必填，8-72 字符
+}
+
+type ModUserProfileRequest struct {
+	Username *string `json:"username"` // 可选，修改后ye唯一
+	Phone    *string `json:"phone"`    // 可选
+}
+type ModUserProfileResponse struct {
+	Data UserSelf `json:"data"`
 }
