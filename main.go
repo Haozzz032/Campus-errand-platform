@@ -23,6 +23,9 @@ func main() {
 	//需要登录
 	Auth := server.Group("/", middleware.Auth(&cfg))
 	{
+		Auth.GET("/api/user/profile", func(ctx *gin.Context) { handler.GetUserProfile(ctx, db) })
+		Auth.PUT("/api/user/profile", func(ctx *gin.Context) { handler.ModUserProfile(ctx, db) })
+		Auth.PUT("/api/user/password", func(ctx *gin.Context) { handler.ModUserPassword(ctx, db) })
 		Auth.PUT("/api/user/profile/schools", func(ctx *gin.Context) { handler.ModUserSchool(ctx, db) })
 	}
 	//可选登录
