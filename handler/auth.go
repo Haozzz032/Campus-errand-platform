@@ -228,3 +228,146 @@ func GetRunnerProfile(ctx *gin.Context, db *gorm.DB) {
 	}
 	ctx.JSON(http.StatusOK, res)
 }
+
+func GetUserProfile(ctx *gin.Context, db *gorm.DB) {
+	id, ok := getUserID(ctx) 
+	if !ok {
+		return
+	}
+
+	var data model.Users
+	if err := db.Model(&model.Users{}).Where("id=?", id).First(&data).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			ctx.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
+			return
+		}
+		log.Println("[GetUserProfile]db err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "获取用户资料失败"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, Http.GetUserProfileResponse{Data: Http.ToUserSelf(data)})
+}
+
+func ModUserProfile(ctx *gin.Context, db *gorm.DB) {
+	id, ok := getUserID(ctx)
+	if !ok {
+		return
+	}
+
+	var req Http.ModUserProfileRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "参数格式错误: " + err.Error()})
+		return
+	}
+
+	// 只更新调用方传了的字段
+	updates := map[string]interface{}{}
+
+	if req.Username != nil {
+		name := strings.TrimSpace(*req.Username)
+		if n := utf8.RuneCountInString(name); n < 3 {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "用户名至少3位"})
+			return
+		} else if n > 50 {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能超过50位"})
+			return
+		}
+		updates["username"] = name
+	}
+	if req.Phone != nil {
+		phone := strings.TrimSpace(*req.Phone)
+		if phone == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "手机号不能为空"})
+			return
+		}
+		updates["phone"] = phone
+	}
+
+	if len(updates) == 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "没有需要修改的字段"})
+		return
+	}
+
+	if err := db.Model(&model.Users{}).Where("id=?", id).Updates(updates).Error; err != nil {
+		var mysqlErr *mysql.MySQLError
+		if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+			ctx.JSON(http.StatusConflict, gin.H{"error": "用户名已被占用"})
+			return
+		}
+		log.Println("[ModUserProfile]db err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "修改资料失败"})
+		return
+	}
+
+	var data model.Users
+	if err := db.Model(&model.Users{}).Where("id=?", id).First(&data).Error; err != nil {
+		log.Println("[ModUserProfile]reload err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "获取用户资料失败"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, Http.ModUserProfileResponse{Data: Http.ToUserSelf(data)})
+}
+
+func ModUserPassword(ctx *gin.Context, db *gorm.DB) {
+	id, ok := getUserID(ctx)
+	if !ok {
+		return
+	}
+
+	var req Http.ModUserPasswordRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "参数格式错误: " + err.Error()})
+		return
+	}
+
+	if req.NewPassword == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "新密码不能为空"})
+		return
+	}
+	if len(req.NewPassword) < 8 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "新密码不能小于8位"})
+		return
+	}
+	if len(req.NewPassword) > 72 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "新密码不能超过72位"})
+		return
+	}
+
+	var data model.Users
+	if err := db.Model(&model.Users{}).Where("id=?", id).First(&data).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			ctx.JSON(http.StatusNotFound, gin.H{"error": "用户不存在"})
+			return
+		}
+		log.Println("[ModUserPassword]db err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "获取用户失败"})
+		return
+	}
+
+	if data.Status == model.UserStatusBanned {
+		ctx.JSON(http.StatusForbidden, gin.H{"error": "用户已被封禁"})
+		return
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(data.PasswordHash), []byte(req.OldPassword)); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "旧密码错误"})
+		return
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		log.Println("[ModUserPassword]hash err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "修改密码失败"})
+		return
+	}
+
+	if err := db.Model(&model.Users{}).Where("id=?", id).
+		Update("password_hash", string(hash)).Error; err != nil {
+		log.Println("[ModUserPassword]db err:", err)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "修改密码失败"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": nil}) 
+}
