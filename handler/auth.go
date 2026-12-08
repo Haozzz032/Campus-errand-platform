@@ -199,7 +199,7 @@ func ModUserSchool(ctx *gin.Context, db *gorm.DB) {
 	}
 
 	res := Http.ModschoolResponse{
-		Data: data,
+		Data: Http.ToUserSelf(data),
 	}
 	ctx.JSON(http.StatusOK, res)
 }
@@ -230,7 +230,7 @@ func GetRunnerProfile(ctx *gin.Context, db *gorm.DB) {
 }
 
 func GetUserProfile(ctx *gin.Context, db *gorm.DB) {
-	id, ok := getUserID(ctx) 
+	id, ok := getUserID(ctx)
 	if !ok {
 		return
 	}
@@ -369,5 +369,5 @@ func ModUserPassword(ctx *gin.Context, db *gorm.DB) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"data": nil}) 
+	ctx.JSON(http.StatusOK, gin.H{"data": nil})
 }

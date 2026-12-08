@@ -325,10 +325,10 @@ JWT 默认有效期为 7 天。封禁、停用账号不能登录，也不能调�
 | 2 | POST | `/api/auth/login` | 登录并获取 JWT | 否 |1
 | 3 | GET | `/api/schools` | 查询启用学校 | 否 |1
 | 4 | GET | `/api/order-categories` | 查询学校订单分类 | 否 |1
-| 5 | GET | `/api/runners/{user_id}` | 查看跑者公开资料与统计 | 是 |
-| 6 | GET | `/api/user/profile` | 获取自己的账号资料 | 是 |
-| 7 | PUT | `/api/user/profile` | 修改自己的用户名或手机号 | 是 |
-| 8 | PUT | `/api/user/password` | 修改密码 | 是 |
+| 5 | GET | `/api/runners/{user_id}` | 查看跑者公开资料与统计 | 是 |1
+| 6 | GET | `/api/user/profile` | 获取自己的账号资料 | 是 |1
+| 7 | PUT | `/api/user/profile` | 修改自己的用户名或手机号 | 是 |1
+| 8 | PUT | `/api/user/password` | 修改密码 | 是 |1
 | 9 | POST | `/api/orders` | 发布订单 | 是（发布者） |
 | 10 | GET | `/api/orders/available` | 查询本校可接订单 | 是（跑者） |
 | 11 | GET | `/api/orders/mine/published` | 查询自己发布的订单 | 是（发布者） |

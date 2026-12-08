@@ -61,7 +61,7 @@ type ModschoolRequest struct {
 }
 
 type ModschoolResponse struct {
-	Data model.Users `json:"data"`
+	Data UserSelf `json:"data"`
 }
 
 type GetRunnerProfileResponse struct {
@@ -75,10 +75,10 @@ type GetUserProfileResponse struct {
 type UserSelf struct {
 	ID             uint64     `json:"id"`
 	Username       string     `json:"username"`
-	Role           string     `json:"role"`          // publisher / runner / auth
+	Role           string     `json:"role"` // publisher / runner / auth
 	SchoolID       *uint64    `json:"school_id"`
 	Phone          string     `json:"phone"`
-	Status         string     `json:"status"`        // active / banned / disabled
+	Status         string     `json:"status"` // active / banned / disabled
 	BanReason      string     `json:"ban_reason"`
 	BannedUntil    *time.Time `json:"banned_until"`
 	ViolationTimes uint64     `json:"violation_times"`
@@ -117,7 +117,7 @@ func statusToString(s model.UserStatus) string {
 	case model.UserStatusBanned:
 		return "banned"
 	case model.UserStatusDisabled:
-		return "disabled" 
+		return "disabled"
 	default:
 		return "active"
 	}
