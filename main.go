@@ -43,7 +43,8 @@ func main() {
 	//需要跑者身份登录
 	RunnerAuth := server.Group("/", middleware.RequireRole(model.RoleRunner, &cfg, db))
 	{
-
+		RunnerAuth.GET("/api/orders/available", func(ctx *gin.Context) { handler.GetAvailableOrders(ctx, db) })
+		RunnerAuth.GET("/api/orders/mine/accepted", func(ctx *gin.Context) { handler.GetMyAcceptedOrders(ctx, db) })
 	}
 	//需要管理员身份登录
 	AdminAuth := server.Group("/", middleware.RequireRole(model.RoleAdmin, &cfg, db))
