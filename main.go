@@ -27,6 +27,7 @@ func main() {
 		Auth.PUT("/api/user/profile", func(ctx *gin.Context) { handler.ModUserProfile(ctx, db) })
 		Auth.PUT("/api/user/password", func(ctx *gin.Context) { handler.ModUserPassword(ctx, db) })
 		Auth.PUT("/api/user/profile/schools", func(ctx *gin.Context) { handler.ModUserSchool(ctx, db) })
+		Auth.GET("/api/orders/{order_no}", func(ctx *gin.Context) { handler.GetOrderDetail(ctx, db) })
 	}
 	//可选登录
 	OptionalAuth := server.Group("/", middleware.OptionalAuth(&cfg))
@@ -38,7 +39,8 @@ func main() {
 	//需要用户身份登录
 	UserAuth := server.Group("/", middleware.RequireRole(model.RoleUser, &cfg, db))
 	{
-
+		UserAuth.POST("/api/orders", func(ctx *gin.Context) { handler.PublishOrders(ctx, db) })
+		UserAuth.GET("/api/orders/mine/published", func(ctx *gin.Context) { handler.GetMyPublishedOrders(ctx, db) })
 	}
 	//需要跑者身份登录
 	RunnerAuth := server.Group("/", middleware.RequireRole(model.RoleRunner, &cfg, db))

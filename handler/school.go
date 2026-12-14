@@ -7,10 +7,11 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 	"strconv"
 	"strings"
+
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func GetOrdercategories(ctx *gin.Context, db *gorm.DB) {
@@ -24,11 +25,11 @@ func GetOrdercategories(ctx *gin.Context, db *gorm.DB) {
 	result := db.Model(&model.OrderCategories{}).Where("school_id=? and IsActive=?", req.SchoolID, req.ActiveOnly).Order("sort_order ASC").Find(&data)
 	if result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "当前学校暂无开放订单类型"})
+			ctx.JSON(http.StatusConflict, gin.H{"error": "当前学校暂无开放订单类型"})
 			return
 		}
 		log.Println("[GetOrdercategories]db err:", result.Error)
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "查询订单类型失败"})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "查询订单类型失败"})
 		return
 	}
 

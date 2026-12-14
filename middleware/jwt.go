@@ -4,7 +4,9 @@ import (
 	"Campus-errand-platform/config"
 	"Campus-errand-platform/model"
 	"errors"
+	"fmt"
 	"log"
+	"math/rand/v2"
 	"net/http"
 	"strings"
 	"time"
@@ -19,6 +21,15 @@ const CtxUserIDKey = "user_id"
 type MyClaims struct {
 	UserID uint64 `json:"user_id"`
 	jwt.RegisteredClaims
+}
+
+const OrderNoMaxRetryTime = 3
+
+func NewOrderNo() string {
+	now := time.Now()
+	// 6 位随机数，单日 100 万种可能，配合日期前缀碰撞概率极低
+	r := rand.IntN(1000000)
+	return fmt.Sprintf("SO%s%06d", now.Format("20060102"), r)
 }
 
 func SigntToken(userID uint64, cfg *config.Config) (string, error) {

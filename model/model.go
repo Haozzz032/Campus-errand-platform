@@ -168,31 +168,34 @@ type OrderCategories struct {
 
 // Orders 保存订单发布、抢单、履约、确认和取消信息。
 type Orders struct {
-	ID                uint64      `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
-	OrderNo           string      `gorm:"column:order_no;type:varchar(32);not null;uniqueIndex:uk_orders_order_no" json:"order_no"`
-	SchoolID          uint64      `gorm:"column:school_id;not null;index:idx_orders_school_status_created,priority:1" json:"school_id"`
-	CategoryID        uint64      `gorm:"column:category_id;not null;index:idx_orders_category" json:"category_id"`
-	Title             string      `gorm:"column:title;type:varchar(100);not null" json:"title"`
-	Description       string      `gorm:"column:description;type:text;not null" json:"description"`
-	PublisherID       uint64      `gorm:"column:publisher_id;not null;index:idx_orders_publisher_created,priority:1" json:"publisher_id"`
-	RunnerID          *uint64     `gorm:"column:runner_id;index:idx_orders_runner_status,priority:1" json:"runner_id"`
-	RemunerationCents int64       `gorm:"column:remuneration_cents;not null;check:chk_orders_remuneration,remuneration_cents >= 0" json:"remuneration_cents"`
-	StartPlace        string      `gorm:"column:start_place;type:varchar(255);not null" json:"start_place"`
-	EndPlace          string      `gorm:"column:end_place;type:varchar(255);not null" json:"end_place"`
-	ContactName       string      `gorm:"column:contact_name;type:varchar(50);not null" json:"contact_name"`
-	UserPhone         string      `gorm:"column:user_phone;type:varchar(20);not null" json:"user_phone"`
-	Status            OrderStatus `gorm:"column:status;type:tinyint unsigned;not null;default:0;check:chk_orders_status,status BETWEEN 0 AND 5;index:idx_orders_school_status_created,priority:2;index:idx_orders_runner_status,priority:2" json:"status"`
-	Deadline          time.Time   `gorm:"column:deadline;type:datetime(3);not null;index:idx_orders_deadline" json:"deadline"`
-	AcceptTime        *time.Time  `gorm:"column:accept_time;type:datetime(3)" json:"accept_time"`
-	RunnerFinishedAt  *time.Time  `gorm:"column:runner_finished_at;type:datetime(3)" json:"runner_finished_at"`
-	ConfirmedAt       *time.Time  `gorm:"column:confirmed_at;type:datetime(3)" json:"confirmed_at"`
-	AutoConfirmAt     *time.Time  `gorm:"column:auto_confirm_at;type:datetime(3);index:idx_orders_auto_confirm" json:"auto_confirm_at"`
-	CanceledByID      *uint64     `gorm:"column:canceled_by_id;index:idx_orders_canceled_by" json:"canceled_by_id"`
-	CanceledByRole    *Role       `gorm:"column:canceled_by_role;type:tinyint unsigned;check:chk_orders_canceled_role,canceled_by_role BETWEEN 0 AND 2" json:"canceled_by_role"`
-	CanceledAt        *time.Time  `gorm:"column:canceled_at;type:datetime(3)" json:"canceled_at"`
-	CancelReason      string      `gorm:"column:cancel_reason;type:varchar(500);not null;default:''" json:"cancel_reason"`
-	CreatedAt         time.Time   `gorm:"column:created_at;type:datetime(3);not null;index:idx_orders_school_status_created,priority:3;index:idx_orders_publisher_created,priority:2" json:"created_at"`
-	UpdatedAt         time.Time   `gorm:"column:updated_at;type:datetime(3);not null" json:"updated_at"`
+	ID                uint64          `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
+	OrderNo           string          `gorm:"column:order_no;type:varchar(32);not null;uniqueIndex:uk_orders_order_no" json:"order_no"`
+	SchoolID          uint64          `gorm:"column:school_id;not null;index:idx_orders_school_status_created,priority:1" json:"school_id"`
+	CategoryID        uint64          `gorm:"column:category_id;not null;index:idx_orders_category" json:"category_id"`
+	Title             string          `gorm:"column:title;type:varchar(100);not null" json:"title"`
+	Description       string          `gorm:"column:description;type:text;not null" json:"description"`
+	PublisherID       uint64          `gorm:"column:publisher_id;not null;index:idx_orders_publisher_created,priority:1" json:"publisher_id"`
+	RunnerID          *uint64         `gorm:"column:runner_id;index:idx_orders_runner_status,priority:1" json:"runner_id"`
+	RemunerationCents int64           `gorm:"column:remuneration_cents;not null;check:chk_orders_remuneration,remuneration_cents >= 0" json:"remuneration_cents"`
+	StartPlace        string          `gorm:"column:start_place;type:varchar(255);not null" json:"start_place"`
+	EndPlace          string          `gorm:"column:end_place;type:varchar(255);not null" json:"end_place"`
+	ContactName       string          `gorm:"column:contact_name;type:varchar(50);not null" json:"contact_name"`
+	UserPhone         string          `gorm:"column:user_phone;type:varchar(20);not null" json:"user_phone"`
+	Status            OrderStatus     `gorm:"column:status;type:tinyint unsigned;not null;default:0;check:chk_orders_status,status BETWEEN 0 AND 5;index:idx_orders_school_status_created,priority:2;index:idx_orders_runner_status,priority:2" json:"status"`
+	Deadline          time.Time       `gorm:"column:deadline;type:datetime(3);not null;index:idx_orders_deadline" json:"deadline"`
+	AcceptTime        *time.Time      `gorm:"column:accept_time;type:datetime(3)" json:"accept_time"`
+	RunnerFinishedAt  *time.Time      `gorm:"column:runner_finished_at;type:datetime(3)" json:"runner_finished_at"`
+	ConfirmedAt       *time.Time      `gorm:"column:confirmed_at;type:datetime(3)" json:"confirmed_at"`
+	AutoConfirmAt     *time.Time      `gorm:"column:auto_confirm_at;type:datetime(3);index:idx_orders_auto_confirm" json:"auto_confirm_at"`
+	CanceledByID      *uint64         `gorm:"column:canceled_by_id;index:idx_orders_canceled_by" json:"canceled_by_id"`
+	CanceledByRole    *Role           `gorm:"column:canceled_by_role;type:tinyint unsigned;check:chk_orders_canceled_role,canceled_by_role BETWEEN 0 AND 2" json:"canceled_by_role"`
+	CanceledAt        *time.Time      `gorm:"column:canceled_at;type:datetime(3)" json:"canceled_at"`
+	CancelReason      string          `gorm:"column:cancel_reason;type:varchar(500);not null;default:''" json:"cancel_reason"`
+	CreatedAt         time.Time       `gorm:"column:created_at;type:datetime(3);not null;index:idx_orders_school_status_created,priority:3;index:idx_orders_publisher_created,priority:2" json:"created_at"`
+	UpdatedAt         time.Time       `gorm:"column:updated_at;type:datetime(3);not null" json:"updated_at"`
+	Category          OrderCategories `gorm:"foreignKey:CategoryID;references:ID" json:"-"`
+	Publisher         Users           `gorm:"foreignKey:PublisherID;references:ID" json:"-"`
+	Runner            *Users          `gorm:"foreignKey:RunnerID;references:ID" json:"-"`
 }
 
 // OrderStatusLogs 记录订单状态变更和操作者，作为履约审计事实来源。
