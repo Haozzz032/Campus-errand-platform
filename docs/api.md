@@ -329,11 +329,11 @@ JWT 默认有效期为 7 天。封禁、停用账号不能登录，也不能调�
 | 6 | GET | `/api/user/profile` | 获取自己的账号资料 | 是 |1
 | 7 | PUT | `/api/user/profile` | 修改自己的用户名或手机号 | 是 |1
 | 8 | PUT | `/api/user/password` | 修改密码 | 是 |1
-| 9 | POST | `/api/orders` | 发布订单 | 是（发布者） |
-| 10 | GET | `/api/orders/available` | 查询本校可接订单 | 是（跑者） |
-| 11 | GET | `/api/orders/mine/published` | 查询自己发布的订单 | 是（发布者） |
-| 12 | GET | `/api/orders/mine/accepted` | 查询自己接取的订单 | 是（跑者） |
-| 13 | GET | `/api/orders/{order_no}` | 获取订单详情 | 是 |
+| 9 | POST | `/api/orders` | 发布订单 | 是（发布者） |1
+| 10 | GET | `/api/orders/available` | 查询本校可接订单 | 是（跑者） |1
+| 11 | GET | `/api/orders/mine/published` | 查询自己发布的订单 | 是（发布者） |1
+| 12 | GET | `/api/orders/mine/accepted` | 查询自己接取的订单 | 是（跑者） |1
+| 13 | GET | `/api/orders/{order_no}` | 获取订单详情 | 是 |1
 | 14 | POST | `/api/orders/{order_no}/accept` | 抢单 | 是（跑者） |
 | 15 | POST | `/api/orders/{order_no}/start-delivery` | 开始配送 | 是（接单跑者） |
 | 16 | POST | `/api/orders/{order_no}/arrive` | 标记已送达 | 是（接单跑者） |
