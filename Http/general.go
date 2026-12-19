@@ -63,3 +63,25 @@ func FailResponse(code ErrorCode, message string) GeneralResponse {
 		Data:    nil,
 	}
 }
+
+// 错误码到 HTTP 状态码
+func ErrorHTTPStatus(code ErrorCode) int {
+	switch code {
+	case CodeInvalidParam, CodeBusinessInput:
+		return 400
+	case CodeMissingToken, CodeBadCredentials, CodeInvalidToken:
+		return 401
+	case CodeForbidden, CodeAccountDisabled:
+		return 403
+	case CodeNotFound:
+		return 404
+	case CodeConflict, CodeOrderTaken, CodeDuplicateAction:
+		return 409
+	case CodeInvalidState, CodeSchoolMismatch, CodeInvalidPayment:
+		return 422
+	case CodeTooManyRequests:
+		return 429
+	default:
+		return 500
+	}
+}
